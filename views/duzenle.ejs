@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAF ET | Ürünü Düzenle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            margin: 0;
+            padding: 30px;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: #f1d79a;
+        }
+        .top-link {
+            color: #d6ad60;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+        .top-link:hover { color: #fff; }
+        .admin-card {
+            background: #121212;
+            border: 1px solid rgba(214, 173, 96, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .form-control {
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 6px;
+        }
+        .form-control:focus {
+            background-color: #1a1a1a;
+            border-color: #d6ad60;
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(214, 173, 96, 0.25);
+        }
+        .form-control::placeholder { color: #777; }
+        .btn-add {
+            background-color: #d6ad60;
+            color: #0a0a0a;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-add:hover { background-color: #f1d79a; transform: translateY(-1px); }
+        .btn-cancel {
+            background: transparent;
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+        .btn-cancel:hover { color: #fff; border-color: #fff; }
+        .preview-img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(214, 173, 96, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" style="max-width: 640px;">
+        <a href="/admin" class="top-link"><i class="fas fa-arrow-left"></i> Yönetici Paneline Dön</a>
+
+        <div class="admin-card">
+            <h1 class="h3 mb-4"><i class="fas fa-pen text-warning me-2"></i>Ürünü Düzenle</h1>
+
+            <% if (typeof hata !== 'undefined' && hata === 'ayni_urun') { %>
+                <div class="alert alert-danger py-2 small" role="alert">
+                    <i class="fas fa-exclamation-triangle me-1"></i> Bu kategoride bu isimde başka bir ürün zaten var! Farklı bir ad girin ya da başka bir kategori seçin.
+                </div>
+            <% } else if (typeof hata !== 'undefined' && hata === 'genel') { %>
+                <div class="alert alert-danger py-2 small" role="alert">
+                    <i class="fas fa-exclamation-triangle me-1"></i> Bir hata oluştu, lütfen tekrar deneyin.
+                </div>
+            <% } %>
+
+            <% if (urun.resim) { %>
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Mevcut Görsel</label>
+                    <img src="/<%= urun.resim %>" alt="<%= urun.ad %>" class="preview-img" onerror="this.style.display='none'">
+                </div>
+            <% } %>
+
+            <form action="/guncelle/<%= urun.id %>" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Ürün Adı</label>
+                    <input type="text" class="form-control" name="ad" value="<%= urun.ad %>" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Fiyat</label>
+                    <input type="text" class="form-control" name="fiyat" value="<%= urun.fiyat %>" required>
+                </div>
+
+                <% const secili = (urun.kategori || '').toLowerCase(); %>
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Kategori Seç</label>
+                    <select class="form-control" name="kategori" required>
+                        <option value="Dana" <%= secili.includes('dana') ? 'selected' : '' %>>Dana Ürünleri</option>
+                        <option value="Kuzu" <%= secili.includes('kuzu') ? 'selected' : '' %>>Kuzu Ürünleri</option>
+                        <option value="Tavuk" <%= secili.includes('tavuk') ? 'selected' : '' %>>Tavuk Ürünleri</option>
+                        <option value="Pişmiş" <%= (secili.includes('pişmiş') || secili.includes('pismis')) ? 'selected' : '' %>>Pişmiş Ürünler</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small">Resim Dosya Adı</label>
+                    <input type="text" class="form-control" name="resim" value="<%= urun.resim %>" placeholder="Örn: et.jpg" required>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-add flex-fill py-2">Değişiklikleri Kaydet</button>
+                    <a href="/admin" class="btn btn-cancel py-2">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

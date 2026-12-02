@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAF ET | Yönetici Paneli</title>
+    <!-- Google Fonts & Bootstrap 5 -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            margin: 0;
+            padding: 30px;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: #f1d79a;
+        }
+        .top-link {
+            color: #d6ad60;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+        .top-link:hover {
+            color: #fff;
+        }
+        .admin-card {
+            background: #121212;
+            border: 1px solid rgba(214, 173, 96, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+        }
+        .form-control {
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 6px;
+        }
+        .form-control:focus {
+            background-color: #1a1a1a;
+            border-color: #d6ad60;
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(214, 173, 96, 0.25);
+        }
+        .form-control::placeholder {
+            color: #777;
+        }
+        .btn-add {
+            background-color: #d6ad60;
+            color: #0a0a0a;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            background-color: #f1d79a;
+            transform: translateY(-1px);
+        }
+        .table {
+            color: #fff;
+            vertical-align: middle;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .table-dark {
+            background-color: #161616;
+        }
+        .table th {
+            background-color: #1f1f1f;
+            color: #d6ad60;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 1px;
+        }
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(214, 173, 96, 0.3);
+        }
+        .btn-edit {
+            display: inline-block;
+            background-color: #d6ad60;
+            color: #0a0a0a;
+            border: none;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-edit:hover { background-color: #f1d79a; color: #0a0a0a; }
+        .btn-delete {
+            background-color: #85000e;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-delete:hover {
+            background-color: #a80000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid max-w-7xl">
+        <form action="/cikis" method="POST" class="float-end">
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sign-out-alt me-1"></i> Çıkış Yap</button>
+        </form>
+        <a href="/" class="top-link"><i class="fas fa-arrow-left"></i> Ana Sayfaya Dön</a>
+        
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <h1 class="fw-bold display-6">Yönetici Paneli (Admin)</h1>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Sol Taraf: Yeni Ürün Ekleme Formu (Sabit Kalacak) -->
+            <div class="col-lg-4">
+                <div class="admin-card sticky-top" style="top: 20px;">
+                    <h2 class="h4 mb-4"><i class="fas fa-plus-circle text-warning me-2"></i>Yeni Ürün Ekle</h2>
+                    
+                    <% if (typeof basarili !== 'undefined' && basarili) { %>
+                        <div class="alert alert-success py-2 small" role="alert" data-auto-hide>
+                            <i class="fas fa-check-circle me-1"></i> Ürün başarıyla kaydedildi.
+                        </div>
+                    <% } %>
+                    <% if (typeof guncellendi !== 'undefined' && guncellendi) { %>
+                        <div class="alert alert-success py-2 small" role="alert" data-auto-hide>
+                            <i class="fas fa-check-circle me-1"></i> Ürün başarıyla güncellendi.
+                        </div>
+                    <% } %>
+                    <% if (typeof hata !== 'undefined' && hata === 'ayni_urun') { %>
+                        <div class="alert alert-danger py-2 small" role="alert">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Bu kategoride bu isimde bir ürün zaten var! Farklı bir ad girin ya da başka bir kategori seçin.
+                        </div>
+                    <% } else if (typeof hata !== 'undefined' && hata === 'eksik_alan') { %>
+                        <div class="alert alert-danger py-2 small" role="alert">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Lütfen tüm alanları boşluk bırakmadan eksiksiz doldurun ve geçerli kategori seçin.
+                        </div>
+                    <% } else if (typeof hata !== 'undefined' && hata === 'genel') { %>
+                        <div class="alert alert-danger py-2 small" role="alert">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Bir hata oluştu, lütfen tekrar deneyin.
+                        </div>
+                    <% } %>
+
+                    <form action="/add" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small">Ürün Adı</label>
+                            <input type="text" class="form-control" name="ad" placeholder="Örn: Dana Antrikot" value="<%= (typeof eskiData !== 'undefined') ? eskiData.ad : '' %>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small">Fiyat</label>
+                            <input type="text" class="form-control" name="fiyat" placeholder="Örn: 450 TL" value="<%= (typeof eskiData !== 'undefined') ? eskiData.fiyat : '' %>" required>
+                        </div>
+                        
+                        <!-- Kategori Seçim Alanı -->
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small">Kategori Seç</label>
+                            <% const secili = (typeof eskiData !== 'undefined' && eskiData.kategori) ? eskiData.kategori.toLowerCase() : ''; %>
+                            <select class="form-control" name="kategori" required>
+                                <option value="" disabled <%= secili === '' ? 'selected' : '' %>>Kategori seçin</option>
+                                <option value="Dana" <%= secili === 'dana' ? 'selected' : '' %>>Dana Ürünleri</option>
+                                <option value="Kuzu" <%= secili === 'kuzu' ? 'selected' : '' %>>Kuzu Ürünleri</option>
+                                <option value="Tavuk" <%= secili === 'tavuk' ? 'selected' : '' %>>Tavuk Ürünleri</option>
+                                <option value="Pişmiş" <%= (secili === 'pişmiş' || secili === 'pismis') ? 'selected' : '' %>>Pişmiş Ürünler</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small">Resim Dosya Adı</label>
+                            <input type="text" class="form-control" name="resim" placeholder="Örn: et.jpg" value="<%= (typeof eskiData !== 'undefined') ? eskiData.resim : '' %>" required>
+                        </div>
+                        <button type="submit" class="btn btn-add w-100 py-2 mt-2">Ürünü Kaydet</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Kategorilere Ayrılmış Ürün Tabloları ve Gelen Mesajlar -->
+            <div class="col-lg-8">
+                
+                <!-- 1. DANA ÜRÜNLERİ TABLOSU -->
+                <div class="admin-card">
+                    <% const dana = urunler.filter(u => u.kategori && u.kategori.toLowerCase().includes('dana')); %>
+                    <h3 class="h5 mb-3 text-warning"><i class="fas fa-drumstick-bite me-2"></i>Dana Ürünleri</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Görsel</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Fiyat</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (dana.length === 0) { %>
+                                    <tr><td colspan="4" class="text-center py-3 text-muted">Bu kategoride ürün bulunmuyor.</td></tr>
+                                <% } else { %>
+                                    <% dana.forEach(urun => { %>
+                                        <tr>
+                                            <td><img src="/<%= urun.resim %>" alt="<%= urun.ad %>" class="product-img" onerror="this.src='https://via.placeholder.com/50?text=Yok'"></td>
+                                            <td class="fw-semibold"><%= urun.ad %></td>
+                                            <td class="text-warning"><%= urun.fiyat %></td>
+                                            <td class="text-end">
+                                                <a href="/duzenle/<%= urun.id %>" class="btn-edit me-1"><i class="fas fa-pen me-1"></i> Düzenle</a>
+                                                <form action="/delete/<%= urun.id %>" method="POST" style="display:inline;" onsubmit="return confirm('<%= urun.ad %> ürününü silmek istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn-delete"><i class="fas fa-trash-alt me-1"></i> Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. KUZU ÜRÜNLERİ TABLOSU -->
+                <div class="admin-card">
+                    <% const kuzu = urunler.filter(u => u.kategori && u.kategori.toLowerCase().includes('kuzu')); %>
+                    <h3 class="h5 mb-3 text-warning"><i class="fas fa-bone me-2"></i>Kuzu Ürünleri</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Görsel</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Fiyat</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (kuzu.length === 0) { %>
+                                    <tr><td colspan="4" class="text-center py-3 text-muted">Bu kategoride ürün bulunmuyor.</td></tr>
+                                <% } else { %>
+                                    <% kuzu.forEach(urun => { %>
+                                        <tr>
+                                            <td><img src="/<%= urun.resim %>" alt="<%= urun.ad %>" class="product-img" onerror="this.src='https://via.placeholder.com/50?text=Yok'"></td>
+                                            <td class="fw-semibold"><%= urun.ad %></td>
+                                            <td class="text-warning"><%= urun.fiyat %></td>
+                                            <td class="text-end">
+                                                <a href="/duzenle/<%= urun.id %>" class="btn-edit me-1"><i class="fas fa-pen me-1"></i> Düzenle</a>
+                                                <form action="/delete/<%= urun.id %>" method="POST" style="display:inline;" onsubmit="return confirm('<%= urun.ad %> ürününü silmek istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn-delete"><i class="fas fa-trash-alt me-1"></i> Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. TAVUK ÜRÜNLERİ TABLOSU -->
+                <div class="admin-card">
+                    <% const tavuk = urunler.filter(u => u.kategori && u.kategori.toLowerCase().includes('tavuk')); %>
+                    <h3 class="h5 mb-3 text-warning"><i class="fas fa-feather me-2"></i>Tavuk Ürünleri</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Görsel</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Fiyat</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (tavuk.length === 0) { %>
+                                    <tr><td colspan="4" class="text-center py-3 text-muted">Bu kategoride ürün bulunmuyor.</td></tr>
+                                <% } else { %>
+                                    <% tavuk.forEach(urun => { %>
+                                        <tr>
+                                            <td><img src="/<%= urun.resim %>" alt="<%= urun.ad %>" class="product-img" onerror="this.src='https://via.placeholder.com/50?text=Yok'"></td>
+                                            <td class="fw-semibold"><%= urun.ad %></td>
+                                            <td class="text-warning"><%= urun.fiyat %></td>
+                                            <td class="text-end">
+                                                <a href="/duzenle/<%= urun.id %>" class="btn-edit me-1"><i class="fas fa-pen me-1"></i> Düzenle</a>
+                                                <form action="/delete/<%= urun.id %>" method="POST" style="display:inline;" onsubmit="return confirm('<%= urun.ad %> ürününü silmek istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn-delete"><i class="fas fa-trash-alt me-1"></i> Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. PİŞMİŞ ÜRÜNLER TABLOSU -->
+                <div class="admin-card">
+                    <% const pismis = urunler.filter(u => u.kategori && (u.kategori.toLowerCase().includes('pismis') || u.kategori.toLowerCase().includes('pişmiş'))); %>
+                    <h3 class="h5 mb-3 text-warning"><i class="fas fa-fire me-2"></i>Pişmiş Ürünler</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Görsel</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Fiyat</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (pismis.length === 0) { %>
+                                    <tr><td colspan="4" class="text-center py-3 text-muted">Bu kategoride ürün bulunmuyor.</td></tr>
+                                <% } else { %>
+                                    <% pismis.forEach(urun => { %>
+                                        <tr>
+                                            <td><img src="/<%= urun.resim %>" alt="<%= urun.ad %>" class="product-img" onerror="this.src='https://via.placeholder.com/50?text=Yok'"></td>
+                                            <td class="fw-semibold"><%= urun.ad %></td>
+                                            <td class="text-warning"><%= urun.fiyat %></td>
+                                            <td class="text-end">
+                                                <a href="/duzenle/<%= urun.id %>" class="btn-edit me-1"><i class="fas fa-pen me-1"></i> Düzenle</a>
+                                                <form action="/delete/<%= urun.id %>" method="POST" style="display:inline;" onsubmit="return confirm('<%= urun.ad %> ürününü silmek istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn-delete"><i class="fas fa-trash-alt me-1"></i> Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. GELEN MÜŞTERİ MESAJLARI -->
+                <div class="admin-card">
+                    <h3 class="h5 mb-3 text-warning"><i class="fas fa-envelope me-2"></i>Gelen İletişim Mesajları</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>İletişim</th>
+                                    <th>Konu</th>
+                                    <th>Mesaj</th>
+                                    <th>Tarih</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof mesajlar === 'undefined' || mesajlar.length === 0) { %>
+                                    <tr><td colspan="6" class="text-center py-3 text-muted">Henüz gelen mesaj bulunmuyor.</td></tr>
+                                <% } else { %>
+                                    <% mesajlar.forEach(m => { %>
+                                        <tr>
+                                            <td class="fw-semibold"><%= m.ad_soyad %></td>
+                                            <td><%= m.iletisim %></td>
+                                            <td class="text-warning"><%= m.konu || 'Genel Bilgi' %></td>
+                                            <td style="max-width: 240px; white-space: pre-line;"><%= m.mesaj %></td>
+                                            <td class="text-secondary small"><%= m.olusturulma_tarihi %></td>
+                                            <td class="text-end">
+                                                <form action="/mesaj-sil/<%= m.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Bu mesajı silmek istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn-delete"><i class="fas fa-trash-alt me-1"></i> Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa yenilenince uyarı tekrar çıkmasın
+        if (window.location.search) {
+            history.replaceState(null, '', '/admin');
+        }
+        // Başarı mesajı 4 saniye sonra kaybolsun
+        document.querySelectorAll('[data-auto-hide]').forEach(function (el) {
+            setTimeout(function () { el.style.display = 'none'; }, 4000);
+        });
+    </script>
+</body>
+</html>

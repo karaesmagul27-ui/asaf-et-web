@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>Ürünlerim | ASAF ET</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent-gold: #d6ad60;
+      --card-bg: rgba(14, 14, 14, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background-color: #080808;
+      background-image:
+        linear-gradient(135deg, rgba(214, 173, 96, 0.09), rgba(5, 5, 5, 0.28)),
+        linear-gradient(rgba(5, 5, 5, 0.38), rgba(5, 5, 5, 0.58)),
+        url("bg-black-gold.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .navbar {
+      background: rgba(5, 5, 5, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(214, 173, 96, 0.2);
+      padding: 16px 0;
+    }
+
+    .navbar-brand {
+      color: #fff !important;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+
+    .nav-link {
+      margin: 0 15px;
+      color: #fff !important;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-link:hover {
+      color: var(--accent-gold) !important;
+    }
+
+    .nav-link.active,
+    .nav-link[aria-current="page"] {
+      color: var(--accent-gold) !important;
+    }
+
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 1000;
+      display: none;
+      min-width: 300px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      margin: 0;
+      padding: 8px 0;
+      list-style: none;
+      background: rgba(10, 10, 10, 0.96);
+      border: 1px solid rgba(214, 173, 96, 0.25);
+      border-top: 2px solid var(--accent-gold);
+    }
+
+    .nav-dropdown:hover > .nav-dropdown-menu,
+    .nav-dropdown:focus-within > .nav-dropdown-menu,
+    .nav-dropdown.show > .nav-dropdown-menu {
+      display: block;
+    }
+
+    .nav-dropdown-link {
+      display: block;
+      padding: 9px 16px;
+      color: #fff;
+      font-size: 0.72rem;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      white-space: normal;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-dropdown-link:hover,
+    .nav-dropdown-link:focus-visible {
+      color: #f1d79a;
+      background: rgba(214, 173, 96, 0.18);
+    }
+
+    .nav-icons a {
+      margin-left: 20px;
+      color: #ccc;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+
+    .nav-icons a:hover {
+      color: var(--accent-gold);
+    }
+
+    .nav-icons .user-login-link {
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      letter-spacing: 1.2px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-icons .user-login-link:hover {
+      color: var(--accent-gold);
+    }
+
+
+    .brand-screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      overflow: hidden;
+      padding: 70px 24px 40px;
+      background: transparent;
+    }
+
+    .brand-screen-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .brand-screen-emblem {
+      display: block;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(214, 173, 96, 0.65);
+      box-shadow: 0 0 28px rgba(214, 173, 96, 0.25);
+    }
+
+    .brand-screen h1 {
+      margin: 0;
+      color: var(--accent-gold);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .brand-screen-caption {
+      margin: 14px 0 0;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .shop-section {
+      min-height: 100vh;
+      padding: 24px 24px 80px;
+      background: transparent;
+      text-align: center;
+    }
+
+    .shop-section h2 {
+      margin: 0;
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .shop-down-link {
+      display: inline-flex;
+      margin-top: 24px;
+      padding: 8px;
+      color: var(--accent-gold);
+      font-size: 1rem;
+      text-decoration: none;
+      transition: transform 0.3s ease;
+    }
+
+    .shop-down-link:hover {
+      color: #f1d79a;
+      transform: translateY(4px);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 1060px;
+      margin: 70px auto 0;
+      scroll-margin-top: 100px;
+      text-align: left;
+    }
+
+    .shop-card {
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--card-bg);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(214, 173, 96, 0.28);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .shop-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .shop-card-link {
+      display: block;
+      height: 100%;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .shop-card-link:hover {
+      color: #fff;
+    }
+
+    .shop-card-link:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: -3px;
+    }
+
+    .shop-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.06 / 1;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .shop-card-image--various,
+    .shop-card-image--lamb {
+      filter: brightness(0.85) saturate(0.95);
+    }
+
+    .shop-card-copy {
+      min-height: 105px;
+      padding: 18px 24px;
+      background: transparent;
+      border-top: 1px solid rgba(214, 173, 96, 0.15);
+    }
+
+    .shop-card-copy h3 {
+      margin: 0 0 6px;
+      color: var(--accent-gold);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .shop-card-copy span {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.7rem;
+    }
+
+    .shop-contact-details {
+      display: grid;
+      gap: 42px;
+      width: min(100%, 1060px);
+      margin: 140px auto 0;
+      padding: 50px 40px;
+      border-radius: 14px;
+      background: rgba(10, 10, 10, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(214, 173, 96, 0.22);
+      text-align: left;
+    }
+
+    .shop-contact-details h3 {
+      margin: 0 0 12px;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+      font-weight: 500;
+      letter-spacing: 0.035em;
+      color: var(--accent-gold);
+    }
+
+    .shop-contact-details p {
+      margin: 0 0 5px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    .shop-contact-form h3 {
+      margin-bottom: 18px;
+    }
+
+    .shop-contact-form .form-control {
+      background: rgba(5, 5, 5, 0.82);
+      border-color: rgba(214, 173, 96, 0.35);
+      color: #fff;
+    }
+
+    .shop-contact-form .form-control:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 0.2rem rgba(214, 173, 96, 0.12);
+    }
+
+    .shop-contact-form .btn {
+      background: var(--accent-gold);
+      border: 0;
+      color: #050505;
+    }
+
+    .shop-contact-info {
+      display: grid;
+      align-content: start;
+      gap: 28px;
+    }
+
+    .shop-order-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .shop-order-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 18px;
+      border: 1px solid var(--accent-gold);
+      background: rgba(214, 173, 96, 0.08);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .shop-order-action:hover,
+    .shop-order-action:focus-visible {
+      background: var(--accent-gold);
+      color: #080808;
+    }
+
+    @media (max-width: 991.98px) {
+      .nav-dropdown-menu {
+        position: static;
+        min-width: 0;
+        max-width: none;
+        margin-left: 15px;
+        border: 0;
+        border-left: 1px solid var(--accent-gold);
+        background: transparent;
+      }
+
+      .shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 245px));
+        justify-content: center;
+        max-width: 560px;
+      }
+
+      .shop-contact-details {
+        grid-template-columns: 1fr;
+        width: min(100%, 560px);
+        margin: 100px auto 0;
+        padding: 36px 24px;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .brand-screen {
+        min-height: 300px;
+        padding: 50px 18px 30px;
+      }
+
+      .brand-screen-emblem {
+        width: 80px;
+        height: 80px;
+      }
+
+      .brand-screen-caption {
+        font-size: 0.55rem;
+      }
+
+      .shop-section {
+        padding-right: 18px;
+        padding-left: 18px;
+      }
+
+      .shop-grid {
+        gap: 16px;
+        margin-top: 50px;
+      }
+
+      .shop-card-copy {
+        min-height: 88px;
+        padding: 12px 14px;
+      }
+
+      .shop-card-copy h3 {
+        font-size: 1.1rem;
+      }
+
+      .shop-contact-details {
+        gap: 34px;
+        width: min(100%, 560px);
+        margin: 90px auto 0;
+      }
+
+      .shop-contact-details h3 {
+        font-size: 1.45rem;
+      }
+
+      .shop-contact-details p {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="asafet.html">ASAF ET</a>
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menüyü aç">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+      <div class="collapse navbar-collapse justify-content-between" id="navMenu">
+        <ul class="navbar-nav me-lg-3">
+          <li class="nav-item"><a class="nav-link" href="asafet.html">Ana Sayfa</a></li>
+          <li class="nav-item nav-dropdown">
+            <a class="nav-link active" href="urunlerim.html" aria-current="page" aria-haspopup="true" aria-expanded="false">Ürünlerim</a>
+            <ul class="nav-dropdown-menu" aria-label="Ürün kategorileri">
+              <li><a class="nav-dropdown-link" href="dana.html">DANA</a></li>
+              <li><a class="nav-dropdown-link" href="tavuk.html">TAVUK</a></li>
+              <li><a class="nav-dropdown-link" href="kuzu.html">KUZU</a></li>
+              <li><a class="nav-dropdown-link" href="pismisürünler.html">PİŞMİŞ ÜRÜNLER</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="asafet.html#iletisim">İletişim</a></li>
+        </ul>
+        <div class="nav-icons d-flex align-items-center mt-3 mt-lg-0">
+          <a class="instagram-link" href="https://www.instagram.com/asafkasapizgara/" target="_blank" rel="noopener noreferrer" title="@asafkasapizgara Instagram hesabı" aria-label="@asafkasapizgara Instagram hesabı">
+            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+          </a>
+          <a class="user-login-link d-none d-lg-inline-flex" href="#" title="Kullanıcı girişi" aria-label="Giriş">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>Giriş</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="brand-screen" aria-labelledby="brand-screen-title">
+    <div class="brand-screen-content">
+      <img class="brand-screen-emblem" src="new-bull-emblem.jpg" alt="ASAF ET boğa amblemi">
+      <h1 id="brand-screen-title">ASAF ET</h1>
+      <p class="brand-screen-caption">KASAP &amp; ŞARKÜTERİ</p>
+    </div>
+  </main>
+
+  <section class="shop-section" aria-labelledby="shop-title">
+    <h2 id="shop-title">ALIŞVERİŞ</h2>
+    <a class="shop-down-link" href="#shop-categories" aria-label="Ürün kategorilerine git">
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </a>
+    <div class="shop-grid" id="shop-categories">
+      <article class="shop-card">
+        <a class="shop-card-link" href="dana.html">
+          <img src="/webPhoto/dana/danaanaresim.jpg" alt="Dana eti">
+          <div class="shop-card-copy">
+            <h3>DANA</h3>
+            <span>Bu bölüme git</span>
+          </div>
+        </a>
+      </article>
+      <article class="shop-card">
+        <a class="shop-card-link" href="tavuk.html">
+          <img src="/webPhoto/tavuk/tavukanaresim.jpg" alt="Tavuk eti">
+          <div class="shop-card-copy">
+            <h3>TAVUK</h3>
+            <span>Bu bölüme git</span>
+          </div>
+        </a>
+      </article>
+      <article class="shop-card">
+        <a class="shop-card-link" href="kuzu.html">
+          <img class="shop-card-image--lamb" src="lamb-card-pexels-31732111.jpg" alt="Taze kuzu pirzola, yakın plan">
+          <div class="shop-card-copy">
+            <h3>KUZU</h3>
+            <span>Bu bölüme git</span>
+          </div>
+        </a>
+      </article>
+      <article class="shop-card">
+        <a class="shop-card-link" href="pismisürünler.html">
+          <img class="shop-card-image--various" src="/webPhoto/pişmişürünler/pişmişürünleranaresmi.jpg" alt="Pişmiş et ürünleri">
+          <div class="shop-card-copy">
+            <h3>PİŞMİŞ ÜRÜNLER</h3>
+            <span>Bu bölüme git</span>
+          </div>
+        </a>
+      </article>
+    </div>
+
+    <div class="shop-contact-details" id="gel-al-iletisim">
+      <section aria-labelledby="gel-al-contact-title">
+        <h3 id="gel-al-contact-title">İLETİŞİM</h3>
+        <p>Sipariş vermek için WhatsApp veya telefon hattımızı kullanın.</p>
+        <p><a href="https://www.instagram.com/asafkasapizgara/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram" aria-hidden="true"></i> @asafkasapizgara</a></p>
+        <div class="shop-order-actions">
+          <a class="shop-order-action" href="https://wa.me/905379733648" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i>WhatsApp ile Sipariş Ver</a>
+          <a class="shop-order-action" href="tel:+905312313024"><i class="fas fa-phone"></i>Telefonla Sipariş Ver</a>
+        </div>
+      </section>
+      <section aria-labelledby="gel-al-address-title">
+        <h3 id="gel-al-address-title">ADRES</h3>
+        <p><a href="https://www.google.com/maps/search/?api=1&query=K%C4%B1s%C4%B1kl%C4%B1+Mahallesi+Hac%C4%B1+Arif+Bey+Sokak+No+44+A+%C3%9Csk%C3%BCdar+%C4%B0stanbul" target="_blank" rel="noopener noreferrer">Kısıklı Mahallesi, Hacı Arif Bey Sokak No:44/A, Üsküdar/İstanbul</a></p>
+      </section>
+      <section aria-labelledby="gel-al-hours-title">
+        <h3 id="gel-al-hours-title">AÇILIŞ SAATLERİ</h3>
+        <p>Her gün 08:30 - 21:30</p>
+      </section>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const navLinks = document.querySelectorAll("#navMenu .nav-link");
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.forEach((item) => {
+          item.classList.remove("active");
+          item.removeAttribute("aria-current");
+        });
+        link.classList.add("active");
+        link.setAttribute("aria-current", "page");
+      });
+    });
+
+    const navDropdown = document.querySelector(".nav-dropdown");
+    const navDropdownTrigger = navDropdown.querySelector(".nav-link");
+    const setNavDropdownOpen = (isOpen) => {
+      navDropdown.classList.toggle("show", isOpen);
+      navDropdownTrigger.setAttribute("aria-expanded", String(isOpen));
+    };
+
+    navDropdown.addEventListener("mouseenter", () => setNavDropdownOpen(true));
+    navDropdown.addEventListener("mouseleave", () => {
+      if (!navDropdown.contains(document.activeElement)) {
+        setNavDropdownOpen(false);
+      }
+    });
+    navDropdown.addEventListener("focusin", () => setNavDropdownOpen(true));
+    navDropdown.addEventListener("focusout", (event) => {
+      if (!navDropdown.contains(event.relatedTarget)) {
+        setNavDropdownOpen(false);
+      }
+    });
+  </script>
+</body>
+</html>

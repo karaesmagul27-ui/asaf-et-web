@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>Pişmiş Ürünler | ASAF ET</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent-red: #d6ad60;
+      --page-black: #050505;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      isolation: isolate;
+      background: var(--page-black);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .page-backdrop {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+      background: var(--page-black);
+      pointer-events: none;
+    }
+
+    .page-backdrop img {
+      position: absolute;
+      top: -12.5%;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 125%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(1) brightness(0.68) contrast(1.12);
+      transform: translate3d(0, var(--background-offset, 0px), 0) scale(0.84);
+    }
+
+    .page-backdrop::after {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #050505 0%, rgba(5, 5, 5, 0.96) 18%, rgba(5, 5, 5, 0.8) 40%, rgba(5, 5, 5, 0.36) 70%, rgba(5, 5, 5, 0.12) 100%),
+        linear-gradient(0deg, rgba(5, 5, 5, 0.62), rgba(5, 5, 5, 0.04) 45%, rgba(5, 5, 5, 0.3));
+      content: "";
+    }
+
+    @keyframes backgroundReveal {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    @keyframes textReveal {
+      from { opacity: 0; transform: translateY(18px); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .page-loaded .page-backdrop img {
+      animation: backgroundReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .page-loaded .category-hero.is-visible .hero-reveal {
+      animation: textReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .page-loaded .category-hero.is-visible .hero-reveal-emblem { animation-delay: 0.3s; }
+    .page-loaded .category-hero.is-visible .hero-reveal-title { animation-delay: 0.45s; }
+    .page-loaded .category-hero.is-visible .hero-reveal-caption { animation-delay: 0.6s; }
+    .page-loaded .category-hero.is-visible .hero-reveal-jump { animation-delay: 0.75s; }
+    .page-loaded .category-hero.is-visible .hero-reveal-note { animation-delay: 0.9s; }
+
+    .navbar {
+      position: relative;
+      z-index: 10;
+      padding: 16px 0;
+      background: rgba(5, 5, 5, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .navbar-brand {
+      color: #fff !important;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+
+    .nav-link {
+      margin: 0 15px;
+      color: #fff !important;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link[aria-current="page"] {
+      color: var(--accent-red) !important;
+    }
+
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 1000;
+      display: none;
+      min-width: 220px;
+      margin: 0;
+      padding: 8px 0;
+      list-style: none;
+      background: #080808;
+      border-top: 2px solid var(--accent-red);
+    }
+
+    .nav-dropdown:hover > .nav-dropdown-menu,
+    .nav-dropdown:focus-within > .nav-dropdown-menu,
+    .nav-dropdown.show > .nav-dropdown-menu {
+      display: block;
+    }
+
+    .nav-dropdown-link {
+      display: block;
+      padding: 10px 16px;
+      color: #fff;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .nav-dropdown-link:hover,
+    .nav-dropdown-link:focus-visible {
+      color: #f1d79a;
+      background: rgba(214, 173, 96, 0.18);
+    }
+
+    .nav-icons a {
+      margin-left: 20px;
+      color: #ccc;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-icons a:hover {
+      color: var(--accent-red);
+    }
+
+
+    .category-hero {
+      position: relative;
+      display: grid;
+      min-height: max(620px, calc(100svh - 76px));
+      overflow: hidden;
+      padding: 80px 24px 36px;
+      place-items: center;
+      background: transparent;
+    }
+
+    .hero-brand {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 680px);
+      margin: -4vh auto 0;
+      text-align: center;
+    }
+
+    .hero-emblem {
+      width: 66px;
+      height: 66px;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      object-fit: cover;
+      mix-blend-mode: screen;
+      filter: grayscale(1);
+    }
+
+    .hero-brand h1 {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      line-height: 1;
+      text-transform: uppercase;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-caption {
+      margin: 16px 0 0;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 0.58rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    .category-jump {
+      position: absolute;
+      z-index: 1;
+      bottom: 88px;
+      right: 0;
+      left: 0;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .category-jump span {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      letter-spacing: 0.08em;
+    }
+
+    .category-jump i {
+      font-size: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .category-jump:hover {
+      color: #fff;
+    }
+
+    .category-jump:hover i {
+      transform: translateY(4px);
+    }
+
+    .hero-note {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      left: 24px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .product-section {
+      min-height: 100vh;
+      padding: 74px 24px 92px;
+      background: rgba(5, 5, 5, 0.2);
+      scroll-margin-top: 20px;
+    }
+
+    .product-section-inner {
+      width: min(100%, 1160px);
+      margin: 0 auto;
+    }
+
+    .product-heading {
+      margin: 0 0 42px;
+      text-align: center;
+    }
+
+    .product-heading-eyebrow {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 0.66rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .product-heading h2 {
+      margin: 10px 0 0;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 44px 24px;
+    }
+
+    .product-card {
+      min-width: 0;
+      color: #fff;
+    }
+
+    .product-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.04 / 1;
+      object-fit: cover;
+      background: rgba(10, 10, 10, 0.82);
+      filter: saturate(0.92);
+    }
+
+    .product-card-copy {
+      padding: 14px 14px 0;
+    }
+
+    .product-card h3 {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .product-card p {
+      margin: 6px 0 0;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+    }
+
+    .product-footer {
+      margin-top: 64px;
+      text-align: center;
+    }
+
+    .back-to-shop {
+      display: inline-block;
+      padding: 12px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .back-to-shop:hover,
+    .back-to-shop:focus-visible {
+      border-color: var(--accent-red);
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    @media (max-width: 991.98px) {
+      .nav-dropdown-menu {
+        position: static;
+        min-width: 0;
+        margin-left: 15px;
+        border-top: 0;
+        border-left: 1px solid var(--accent-red);
+        background: transparent;
+      }
+
+      .category-hero {
+        min-height: max(620px, calc(100svh - 72px));
+      }
+
+      .category-jump {
+        bottom: 84px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .category-hero {
+        min-height: max(580px, calc(100svh - 68px));
+        padding: 70px 20px 34px;
+      }
+
+      .page-backdrop img {
+        object-position: 58% center;
+      }
+
+      .hero-emblem {
+        width: 58px;
+        height: 58px;
+      }
+
+      .hero-brand h1 {
+        font-size: clamp(2.2rem, 11vw, 3.2rem);
+      }
+
+      .hero-caption {
+        font-size: 0.48rem;
+      }
+
+      .category-jump {
+        bottom: 82px;
+      }
+
+      .hero-note {
+        right: 16px;
+        left: 16px;
+        font-size: 0.63rem;
+      }
+
+      .product-section {
+        padding: 58px 16px 72px;
+      }
+
+      .product-heading {
+        margin-bottom: 32px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 12px;
+      }
+
+      .product-card-copy {
+        padding: 10px 6px 0;
+      }
+
+      .product-card h3 {
+        font-size: 0.78rem;
+      }
+
+      .product-card p {
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (min-width: 576px) and (max-height: 620px) {
+      .category-hero {
+        min-height: calc(100svh - 76px);
+      }
+
+      .hero-brand {
+        transform: translateY(-48px);
+      }
+
+      .category-jump {
+        bottom: 58px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .page-backdrop img {
+        transform: none;
+        animation: none !important;
+      }
+
+      .hero-reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-backdrop" aria-hidden="true">
+    <img src="various-card-pexels-30882915.jpg" alt="">
+  </div>
+
+  <nav class="navbar navbar-expand-lg" aria-label="Ana gezinme">
+    <div class="container">
+      <a class="navbar-brand" href="asafet.html">ASAF ET</a>
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menüyü aç" aria-controls="navMenu" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+      <div class="collapse navbar-collapse justify-content-between" id="navMenu">
+        <ul class="navbar-nav me-lg-3">
+          <li class="nav-item"><a class="nav-link" href="asafet.html">Ana Sayfa</a></li>
+          <li class="nav-item nav-dropdown">
+            <a class="nav-link" href="urunlerim.html" aria-haspopup="true" aria-expanded="false">Ürünlerim</a>
+            <ul class="nav-dropdown-menu" aria-label="Ürün kategorileri">
+              <li><a class="nav-dropdown-link" href="dana.html">DANA</a></li>
+              <li><a class="nav-dropdown-link" href="tavuk.html">TAVUK</a></li>
+              <li><a class="nav-dropdown-link" href="kuzu.html">KUZU</a></li>
+              <li><a class="nav-dropdown-link" href="pismisürünler.html" aria-current="page">PİŞMİŞ ÜRÜNLER</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="asafet.html#iletisim">İletişim</a></li>
+        </ul>
+        <div class="nav-icons d-flex align-items-center mt-3 mt-lg-0">
+          <a href="https://www.instagram.com/asafkasapizgara/" target="_blank" rel="noopener noreferrer" aria-label="ASAF ET Instagram hesabı">
+            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="category-hero" aria-labelledby="brand-title">
+      <div class="hero-brand">
+        <img class="hero-emblem hero-reveal hero-reveal-emblem" src="new-bull-emblem.jpg" alt="ASAF ET boğa amblemi">
+        <h1 class="hero-reveal hero-reveal-title" id="brand-title">ASAF ET</h1>
+        <p class="hero-caption hero-reveal hero-reveal-caption">KASAP &amp; ŞARKÜTERİ</p>
+      </div>
+      <a class="category-jump hero-reveal hero-reveal-jump" href="#pismis-urunleri" aria-label="Pişmiş ürünleri görmek için aşağı kaydır">
+        <span>PİŞMİŞ ÜRÜNLER</span>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </a>
+      <p class="hero-note hero-reveal hero-reveal-note">Pişmiş ürünleri ve güncel listesi için aşağı kaydırın.</p>
+    </section>
+
+    <section class="product-section" id="pismis-urunleri" aria-labelledby="product-heading-title">
+      <div class="product-section-inner">
+        <header class="product-heading">
+          <span class="product-heading-eyebrow">PİŞMİŞ ÜRÜNLER</span>
+          <h2 id="product-heading-title">PİŞMİŞ ÜRÜN LİSTESİ</h2>
+        </header>
+        <div class="product-grid">
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/tavukkanatpirzolaPişmişÜrünler.jpg" alt="Tavuk pirzola" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>TAVUK PİRZOLA</h3><p>320 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/tavukkanatPişmişÜrünler.jpg" alt="Tavuk kanat" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>TAVUK KANAT</h3><p>320 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/çıtırkelebekpirzolaPişmişÜrünler.jpg" alt="Çıtır kelebek pirzola" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>ÇITIR KELEBEK PİRZOLA</h3><p>340 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/tavukbutızgaraPişmişÜrünler.jpg" alt="Tavuk but ızgara" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>TAVUK BUT IZGARA</h3><p>310 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/danaantrikotPişmişÜrünler.jpg" alt="Dana antrikot" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>DANA ANTRİKOT</h3><p>620 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/danabonfilePişmişÜrünler.jpg" alt="Dana bonfile" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>DANA BONFİLE</h3><p>680 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/danabiftekPişmişÜrünler.jpg" alt="Dana biftek" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>DANA BİFTEK</h3><p>640 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/kuzupirzolaPişmişÜrünler.jpg" alt="Kuzu pirzola" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>KUZU PİRZOLA</h3><p>680 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/kuzuküşleme.jpg" alt="Kuzu kuşleme" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>KUZU KÜŞLEME</h3><p>720 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/kuzulokum.jpg" alt="Kuzu lokum" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>KUZU LOKUM</h3><p>720 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/kuzubeyti.jpg" alt="Kuzu beyti" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>KUZU BEYTİ</h3><p>690 TL/kg</p></div>
+          </article>
+          <article class="product-card">
+            <img src="/webPhoto/pişmişürünler/kuzukülbastıPişmişÜrünler.jpg" alt="Kuzu külbastı" loading="lazy" decoding="async">
+            <div class="product-card-copy"><h3>KUZU KÜLBASTI</h3><p>680 TL/kg</p></div>
+          </article>
+        </div>
+
+        <div class="product-footer">
+          <a class="back-to-shop" href="urunlerim.html#shop-categories">KATEGORİLERE DÖN</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const navDropdown = document.querySelector(".nav-dropdown");
+    const navDropdownTrigger = navDropdown.querySelector(".nav-link");
+    const setNavDropdownOpen = (isOpen) => {
+      navDropdown.classList.toggle("show", isOpen);
+      navDropdownTrigger.setAttribute("aria-expanded", String(isOpen));
+    };
+
+    navDropdown.addEventListener("mouseenter", () => setNavDropdownOpen(true));
+    navDropdown.addEventListener("mouseleave", () => {
+      if (!navDropdown.contains(document.activeElement)) {
+        setNavDropdownOpen(false);
+      }
+    });
+    navDropdown.addEventListener("focusin", () => setNavDropdownOpen(true));
+    navDropdown.addEventListener("focusout", (event) => {
+      if (!navDropdown.contains(event.relatedTarget)) {
+        setNavDropdownOpen(false);
+      }
+    });
+
+    document.body.classList.add("page-loaded");
+    document.querySelector(".category-hero").classList.add("is-visible");
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let backgroundFrame = 0;
+      const updateBackgroundParallax = () => {
+        if (backgroundFrame) {
+          return;
+        }
+
+        backgroundFrame = window.requestAnimationFrame(() => {
+          const offset = Math.min(window.scrollY * 0.1, 80);
+          document.documentElement.style.setProperty("--background-offset", `${offset}px`);
+          backgroundFrame = 0;
+        });
+      };
+
+      window.addEventListener("scroll", updateBackgroundParallax, { passive: true });
+      updateBackgroundParallax();
+    }
+  </script>
+</body>
+</html>

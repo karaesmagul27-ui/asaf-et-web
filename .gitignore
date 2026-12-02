@@ -1,0 +1,10 @@
+# Bağımlılıklar (npm install ile yeniden oluşur, GitHub'a yüklenmez)
+node_modules/
+
+# Gizli bilgiler
+.env
+
+# Windows / editör dosyaları
+Thumbs.db
+.DS_Store
+.vscode/
