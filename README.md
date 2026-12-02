@@ -17,19 +17,15 @@ Node.js, Express, EJS, SQLite, Bootstrap
    ```
    npm install
    ```
-3. Sunucuyu başlatın:
+3. `.env` dosyasındaki `ADMIN_KULLANICI`, `ADMIN_SIFRE` ve `SESSION_SECRET` değerlerini yerel kullanım için ayarlayın. Sunucu bu değerler olmadan başlamaz. `.env` Git tarafından yok sayılır; herkese açık depoya eklemeyin. Üretimde örnek değerler yerine güçlü ve benzersiz değerler kullanın.
+4. Sunucuyu başlatın:
    ```
    node server.js
    ```
-4. Tarayıcıda `http://localhost:3000` adresini açın.
+5. Tarayıcıda `http://localhost:3000` adresini açın.
 
 ## Yönetici girişi
-Sitenin sağ üstündeki **Giriş** menüsüne tıklayın (ya da `http://localhost:3000/login`).
-
-- Kullanıcı adı: `admin`
-- Şifre: `1234`
-
-Şifre `server.js` içinde `ADMIN_SIFRE` satırından (ya da `ADMIN_KULLANICI` / `ADMIN_SIFRE` ortam değişkenleriyle) değiştirilir.
+Sitenin sağ üstündeki **Giriş** menüsüne tıklayın (ya da `http://localhost:3000/login`). Giriş bilgileri ve oturum imzalama anahtarı `.env` dosyasındaki `ADMIN_KULLANICI`, `ADMIN_SIFRE` ve `SESSION_SECRET` değerlerinden okunur.
 
 ## Klasör yapısı
 - `server.js`: sunucu, veritabanı ve yönetici girişi

@@ -2,6 +2,17 @@ const express = require('express');
 const crypto = require('crypto');
 const sqlite3 = require('sqlite3').verbose();
 require('dotenv').config();
+
+const ADMIN_KULLANICI = process.env.ADMIN_KULLANICI;
+const ADMIN_SIFRE = process.env.ADMIN_SIFRE;
+const OTURUM_ANAHTARI = process.env.SESSION_SECRET;
+const eksikOrtamDegiskenleri = ['ADMIN_KULLANICI', 'ADMIN_SIFRE', 'SESSION_SECRET']
+  .filter((ad) => !process.env[ad]);
+
+if (eksikOrtamDegiskenleri.length > 0) {
+  throw new Error(`Eksik ortam değişkenleri: ${eksikOrtamDegiskenleri.join(', ')}`);
+}
+
 const app = express();
 const port = 3000;
 
@@ -72,14 +83,10 @@ const GECERLI_KATEGORILER = ['dana', 'kuzu', 'tavuk', 'pismis', 'pişmiş'];
 
 
 // ===================== YÖNETİCİ GİRİŞİ =====================
-const ADMIN_KULLANICI = process.env.ADMIN_KULLANICI || 'admin';
-const ADMIN_SIFRE = process.env.ADMIN_SIFRE || '1234';
-
 if (ADMIN_SIFRE.length < 8) {
   console.warn('UYARI: Yönetici şifresi kısa/basit. Müşteriye teslim etmeden önce ADMIN_SIFRE değerini güçlü bir şifreyle değiştirin.');
 }
 
-const OTURUM_ANAHTARI = process.env.OTURUM_ANAHTARI || crypto.randomBytes(32).toString('hex');
 const OTURUM_SURESI_MS = 8 * 60 * 60 * 1000; // 8 saat
 
 const hashle = (s) => crypto.createHash('sha256').update(String(s || '')).digest();
