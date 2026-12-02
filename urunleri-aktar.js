@@ -8,7 +8,8 @@
 // Aynı kategoride aynı isimde ürün zaten varsa atlar (tekrar çalıştırmak güvenlidir).
 
 const fs = require('fs');
-const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const initSqlJs = require('sql.js');
 
 const [dosya, kategori] = process.argv.slice(2);
 if (!dosya || !kategori) {
@@ -43,44 +44,58 @@ while ((m = blokRegex.exec(html)) !== null) {
 console.log(`${dosya} içinde ${urunler.length} ürün bulundu.`);
 if (urunler.length === 0) process.exit(0);
 
-const db = new sqlite3.Database('./veritabani.db');
+const dbYolu = path.join(__dirname, 'veritabani.db');
 
-db.serialize(() => {
-  db.run(`CREATE TABLE IF NOT EXISTS urunler (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ad TEXT,
-    fiyat TEXT,
-    resim TEXT,
-    kategori TEXT
-  )`);
+(async () => {
+  try {
+    const SQL = await initSqlJs();
+    const db = fs.existsSync(dbYolu)
+      ? new SQL.Database(fs.readFileSync(dbYolu))
+      : new SQL.Database();
 
-  db.all('SELECT ad, kategori FROM urunler', [], (err, mevcut) => {
-    if (err) {
-      console.error(err);
-      return db.close();
+    db.run(`CREATE TABLE IF NOT EXISTS urunler (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad TEXT,
+      fiyat TEXT,
+      resim TEXT,
+      kategori TEXT
+    )`);
+
+    const stmtSelect = db.prepare('SELECT ad, kategori FROM urunler');
+    const mevcut = [];
+    while (stmtSelect.step()) {
+      mevcut.push(stmtSelect.getAsObject());
     }
+    stmtSelect.free();
 
     const varOlan = new Set(mevcut.map((r) => norm(r.ad) + '|' + katNorm(r.kategori)));
     const hedefKat = katNorm(kategori);
     let eklenen = 0;
     let atlanan = 0;
 
-    const stmt = db.prepare('INSERT INTO urunler (ad, fiyat, resim, kategori) VALUES (?, ?, ?, ?)');
-    urunler.forEach((u) => {
-      const anahtar = norm(u.ad) + '|' + hedefKat;
-      if (varOlan.has(anahtar)) {
-        atlanan++;
-        console.log(`  atlandı (zaten var): ${u.ad}`);
-        return;
-      }
-      varOlan.add(anahtar);
-      stmt.run(u.ad, u.fiyat, u.resim, kategori);
-      eklenen++;
-      console.log(`  eklendi: ${u.ad} - ${u.fiyat} - ${u.resim}`);
-    });
-    stmt.finalize(() => {
-      console.log(`Bitti: ${eklenen} ürün eklendi, ${atlanan} ürün atlandı.`);
-      db.close();
-    });
-  });
-});
+    const stmtInsert = db.prepare('INSERT INTO urunler (ad, fiyat, resim, kategori) VALUES (?, ?, ?, ?)');
+    try {
+      urunler.forEach((u) => {
+        const anahtar = norm(u.ad) + '|' + hedefKat;
+        if (varOlan.has(anahtar)) {
+          atlanan++;
+          console.log(`  atlandı (zaten var): ${u.ad}`);
+          return;
+        }
+        varOlan.add(anahtar);
+        stmtInsert.run([u.ad, u.fiyat, u.resim, kategori]);
+        eklenen++;
+        console.log(`  eklendi: ${u.ad} - ${u.fiyat} - ${u.resim}`);
+      });
+    } finally {
+      stmtInsert.free();
+    }
+
+    fs.writeFileSync(dbYolu, Buffer.from(db.export()));
+    db.close();
+    console.log(`Bitti: ${eklenen} ürün eklendi, ${atlanan} ürün atlandı.`);
+  } catch (err) {
+    console.error('Aktarım hatası:', err);
+    process.exit(1);
+  }
+})();

@@ -1,6 +1,8 @@
 const express = require('express');
 const crypto = require('crypto');
-const sqlite3 = require('sqlite3').verbose();
+const fs = require('fs');
+const path = require('path');
+const initSqlJs = require('sql.js');
 require('dotenv').config();
 
 const ADMIN_KULLANICI = process.env.ADMIN_KULLANICI;
@@ -15,72 +17,17 @@ if (eksikOrtamDegiskenleri.length > 0) {
 
 const app = express();
 const port = process.env.PORT || 3000;
+const DB_YOLU = path.join(__dirname, 'veritabani.db');
 
 // EJS ve Form ayarları
 app.set('view engine', 'ejs');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
-// SQLite Veritabanı Dosyası Oluşturma
-const db = new sqlite3.Database('./veritabani.db', (err) => {
-  if (err) {
-    console.error('Veritabanı bağlantı hatası:', err.message);
-  } else {
-    console.log('SQLite veritabanına başarıyla bağlanıldı.');
-  }
-});
-
-// Tabloları oluştur
-db.serialize(() => {
-  db.run(`CREATE TABLE IF NOT EXISTS urunler (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ad TEXT,
-    fiyat TEXT,
-    resim TEXT,
-    kategori TEXT
-  )`);
-
-  db.run(`CREATE TABLE IF NOT EXISTS mesajlar (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ad_soyad TEXT NOT NULL,
-    iletisim TEXT NOT NULL,
-    konu TEXT,
-    mesaj TEXT NOT NULL,
-    olusturulma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP
-  )`);
-
-  // Eski tabloda "ad UNIQUE" kuralı varsa kaldır (aksi halde farklı kategoride aynı isim eklenemez)
-  db.all('PRAGMA index_list(urunler)', [], (err, indexler) => {
-    if (err) return console.error(err);
-    const uniqueVar = indexler.some((i) => i.unique === 1 && i.origin === 'u');
-    if (!uniqueVar) return;
-
-    console.log('Eski UNIQUE kuralı kaldırılıyor...');
-    db.serialize(() => {
-      db.run('BEGIN');
-      db.run(`CREATE TABLE urunler_yeni (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        ad TEXT,
-        fiyat TEXT,
-        resim TEXT,
-        kategori TEXT
-      )`);
-      db.run('INSERT INTO urunler_yeni (id, ad, fiyat, resim, kategori) SELECT id, ad, fiyat, resim, kategori FROM urunler');
-      db.run('DROP TABLE urunler');
-      db.run('ALTER TABLE urunler_yeni RENAME TO urunler');
-      db.run('COMMIT', (e) => {
-        if (e) console.error(e);
-        else console.log('UNIQUE kuralı kaldırıldı.');
-      });
-    });
-  });
-});
-
 // Karşılaştırma için yardımcılar (Türkçe harfe uygun, büyük/küçük harf duyarsız)
 const norm = (s) => (s || '').trim().toLocaleLowerCase('tr-TR');
 const katNorm = (s) => norm(s).replace('pismis', 'pişmiş');
 const GECERLI_KATEGORILER = ['dana', 'kuzu', 'tavuk', 'pismis', 'pişmiş'];
-
 
 // ===================== YÖNETİCİ GİRİŞİ =====================
 if (ADMIN_SIFRE.length < 8) {
@@ -177,6 +124,109 @@ app.post('/cikis', (req, res) => {
 });
 // ===================== / YÖNETİCİ GİRİŞİ =====================
 
+let sqlDb = null;
+
+function diskeKaydet() {
+  if (!sqlDb) return;
+  try {
+    const veri = Buffer.from(sqlDb.export());
+    fs.writeFileSync(DB_YOLU, veri);
+  } catch (e) {
+    console.error('Veritabanı diske yazılamadı:', e.message);
+  }
+}
+
+function sorguSatirlari(sql, params = []) {
+  const stmt = sqlDb.prepare(sql);
+  try {
+    stmt.bind(params);
+    const rows = [];
+    while (stmt.step()) {
+      rows.push(stmt.getAsObject());
+    }
+    return rows;
+  } finally {
+    stmt.free();
+  }
+}
+
+function sorguTekSatir(sql, params = []) {
+  const rows = sorguSatirlari(sql, params);
+  return rows[0] || null;
+}
+
+function sorguCalistir(sql, params = [], kaydet = true) {
+  sqlDb.run(sql, params);
+  if (kaydet) diskeKaydet();
+}
+
+const db = {
+  all(sql, params = [], cb) {
+    try {
+      const rows = sorguSatirlari(sql, params);
+      cb(null, rows);
+    } catch (err) {
+      cb(err, []);
+    }
+  },
+  get(sql, params = [], cb) {
+    try {
+      const row = sorguTekSatir(sql, params);
+      cb(null, row);
+    } catch (err) {
+      cb(err, null);
+    }
+  },
+  run(sql, params = [], cb) {
+    try {
+      sorguCalistir(sql, params, true);
+      if (cb) cb(null);
+    } catch (err) {
+      if (cb) cb(err);
+    }
+  }
+};
+
+function tablolariHazirla() {
+  sorguCalistir(`CREATE TABLE IF NOT EXISTS urunler (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ad TEXT,
+    fiyat TEXT,
+    resim TEXT,
+    kategori TEXT
+  )`, [], false);
+
+  sorguCalistir(`CREATE TABLE IF NOT EXISTS mesajlar (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ad_soyad TEXT NOT NULL,
+    iletisim TEXT NOT NULL,
+    konu TEXT,
+    mesaj TEXT NOT NULL,
+    olusturulma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`, [], false);
+
+  const indexler = sorguSatirlari('PRAGMA index_list(urunler)');
+  const uniqueVar = indexler.some((i) => i.unique === 1 && i.origin === 'u');
+  if (uniqueVar) {
+    console.log('Eski UNIQUE kuralı kaldırılıyor...');
+    sorguCalistir('BEGIN', [], false);
+    sorguCalistir(`CREATE TABLE urunler_yeni (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad TEXT,
+      fiyat TEXT,
+      resim TEXT,
+      kategori TEXT
+    )`, [], false);
+    sorguCalistir('INSERT INTO urunler_yeni (id, ad, fiyat, resim, kategori) SELECT id, ad, fiyat, resim, kategori FROM urunler', [], false);
+    sorguCalistir('DROP TABLE urunler', [], false);
+    sorguCalistir('ALTER TABLE urunler_yeni RENAME TO urunler', [], false);
+    sorguCalistir('COMMIT', [], false);
+    console.log('UNIQUE kuralı kaldırıldı.');
+  }
+
+  diskeKaydet();
+}
+
 // 1. Ana Sayfa / Tüm Ürünleri Listeleme
 app.get('/', (req, res) => {
   db.all('SELECT * FROM urunler ORDER BY id DESC LIMIT 6', [], (err, rows) => {
@@ -195,7 +245,6 @@ app.get('/', (req, res) => {
         mesaj: req.query.mesaj || ''
       }
     });
-
   });
 });
 
@@ -438,7 +487,24 @@ app.get('/urunlerim', (req, res) => {
   res.render('urunlerim');
 });
 
-// Sunucuyu başlat
-app.listen(port, () => {
-  console.log(`Sunucu çalışıyor: http://localhost:${port}`);
-});
+// Veritabanını yükle ve sunucuyu başlat
+(async () => {
+  try {
+    const SQL = await initSqlJs();
+    if (fs.existsSync(DB_YOLU)) {
+      const dosyaBuffer = fs.readFileSync(DB_YOLU);
+      sqlDb = new SQL.Database(dosyaBuffer);
+    } else {
+      sqlDb = new SQL.Database();
+    }
+    tablolariHazirla();
+    console.log('sql.js veritabanı başarıyla hazırlandı.');
+
+    app.listen(port, () => {
+      console.log(`Sunucu çalışıyor: http://localhost:${port}`);
+    });
+  } catch (err) {
+    console.error('Başlatma hatası:', err);
+    process.exit(1);
+  }
+})();
