@@ -14,7 +14,7 @@ if (eksikOrtamDegiskenleri.length > 0) {
 }
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 // EJS ve Form ayarları
 app.set('view engine', 'ejs');
